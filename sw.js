@@ -1,16 +1,17 @@
 // Silicon service worker: caches the app shell so it opens with no connection.
 // Bump VERSION here and APP_VERSION in index.html on every release.
-const VERSION = 'silicon-v12';
+const VERSION = 'silicon-v13';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
+// Delete only this app's old caches (silicon-*): Coach Claude is served from the same origin.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('silicon-') && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
